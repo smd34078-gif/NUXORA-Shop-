@@ -1,1 +1,183 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NUXORA-Shop | Online Shopping</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f7f8fa;color:#171717}
+header{background:#111827;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:900;color:#fbbf24}
+nav a{color:white;text-decoration:none;margin:0 10px;font-size:14px}
+.cart{background:#fbbf24;color:#111;padding:10px 15px;border:0;border-radius:7px;font-weight:bold;cursor:pointer}
+.hero{padding:65px 7%;background:linear-gradient(110deg,#111827,#374151);color:white}
+.hero h1{font-size:42px;margin-bottom:15px}
+.hero p{font-size:17px;color:#ddd;margin-bottom:25px}
+.hero button{background:#fbbf24;border:0;padding:14px 25px;border-radius:6px;font-weight:bold;cursor:pointer}
+.section{padding:35px 5%}
+.section h2{margin-bottom:20px}
+.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:8px;margin-bottom:20px;font-size:16px}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
+.categories button{padding:10px 16px;border:1px solid #ddd;background:white;border-radius:20px;cursor:pointer}
+.categories button.active{background:#111827;color:white}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.product{background:white;border-radius:10px;overflow:hidden;box-shadow:0 2px 12px #00000010}
+.product img{width:100%;height:190px;object-fit:cover}
+.info{padding:14px}
+.info h3{font-size:16px;margin-bottom:9px}
+.price{font-size:19px;color:#d97706;font-weight:bold;margin:10px 0}
+.info button{width:100%;padding:11px;margin-top:7px;border:0;border-radius:6px;cursor:pointer;font-weight:bold}
+.add{background:#111827;color:white}
+.buy{background:#fbbf24;color:#111}
+.cartbox{background:white;padding:20px;border-radius:10px;margin-top:20px}
+.cartbox button{padding:10px;background:#111827;color:white;border:0;border-radius:5px;cursor:pointer}
+footer{background:#111827;color:white;padding:35px 5%;text-align:center;line-height:2}
+@media(max-width:800px){.products{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:32px}}
+@media(max-width:420px){.products{grid-template-columns:repeat(2,1fr);gap:9px}.product img{height:140px}.info{padding:9px}.info h3{font-size:14px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">NUXORA-Shop</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#products">Products</a>
+<a href="#contact">Contact</a>
+</nav>
+<button class="cart" onclick="showCart()">🛒 Cart (<span id="count">0</span>)</button>
+</header>
+
+<section class="hero" id="home">
+<h1>Welcome to NUXORA-Shop</h1>
+<p>Discover Amazing Products at Amazing Prices.</p>
+<button onclick="document.getElementById('products').scrollIntoView()">SHOP NOW →</button>
+</section>
+
+<section class="section" id="products">
+<h2>Explore Our Products</h2>
+<input class="search" id="search" placeholder="Search your favorite products..." oninput="renderProducts()">
+
+<div class="categories" id="categories">
+<button class="active" onclick="setCategory('All',this)">All</button>
+<button onclick="setCategory('Fashion',this)">Fashion</button>
+<button onclick="setCategory('Electronics',this)">Electronics</button>
+<button onclick="setCategory('Accessories',this)">Accessories</button>
+<button onclick="setCategory('Home',this)">Home</button>
+</div>
+
+<div class="products" id="productList"></div>
+
+<div class="cartbox" id="cartbox" style="display:none">
+<h2>Your Shopping Cart</h2>
+<div id="cartItems"></div>
+<h3 id="total"></h3>
+<button onclick="checkout()">Place Order on WhatsApp</button>
+</div>
+</section>
+
+<footer id="contact">
+<h2>NUXORA-Shop</h2>
+<p>Your Trusted Online Shopping Store</p>
+<p>Customer Support: Contact us on WhatsApp</p>
+<p>© 2026 NUXORA-Shop. All Rights Reserved.</p>
+</footer>
+
+<script>
+// IMPORTANT: Replace with your WhatsApp number.
+// Include country code, without + or spaces.
+const WHATSAPP_NUMBER = "8801XXXXXXXXX";
+
+const products = [
+{id:1,name:"Premium Fashion Shirt",price:1200,cat:"Fashion",img:"https://images.unsplash.com/photo-1603252109303-2751441dd157?w=600"},
+{id:2,name:"Stylish Sneakers",price:2500,cat:"Fashion",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600"},
+{id:3,name:"Wireless Headphones",price:1800,cat:"Electronics",img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600"},
+{id:4,name:"Smart Watch",price:3200,cat:"Electronics",img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600"},
+{id:5,name:"Classic Sunglasses",price:900,cat:"Accessories",img:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=600"},
+{id:6,name:"Leather Handbag",price:2200,cat:"Accessories",img:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600"},
+{id:7,name:"Modern Table Lamp",price:1500,cat:"Home",img:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600"},
+{id:8,name:"Home Decoration",price:1100,cat:"Home",img:"https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?w=600"}
+];
+
+let cart=[];
+let category="All";
+
+function renderProducts(){
+ const search=document.getElementById("search").value.toLowerCase();
+ const filtered=products.filter(p=>
+ (category==="All"||p.cat===category)&&p.name.toLowerCase().includes(search)
+ );
+ document.getElementById("productList").innerHTML=filtered.map(p=>`
+ <div class="product">
+ <img src="${p.img}" alt="${p.name}" loading="lazy">
+ <div class="info">
+ <h3>${p.name}</h3>
+ <p>${p.cat}</p>
+ <div class="price">৳${p.price.toLocaleString("en-BD")}</div>
+ <button class="add" onclick="addCart(${p.id})">Add to Cart</button>
+ <button class="buy" onclick="buyNow(${p.id})">Buy Now</button>
+ </div></div>`).join("")||"<p>No products found.</p>";
+}
+
+function setCategory(c,btn){
+ category=c;
+ document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ renderProducts();
+}
+
+function addCart(id){
+ const p=products.find(x=>x.id===id);
+ const item=cart.find(x=>x.id===id);
+ if(item)item.qty++;
+ else cart.push({...p,qty:1});
+ updateCart();
+ alert("Product added to cart!");
+}
+
+function updateCart(){
+ document.getElementById("count").textContent=cart.reduce((s,p)=>s+p.qty,0);
+ document.getElementById("cartItems").innerHTML=cart.map(p=>
+ `<p>${p.name} × ${p.qty} — ৳${(p.price*p.qty).toLocaleString("en-BD")}
+ <button onclick="removeItem(${p.id})">Remove</button></p>`
+ ).join("");
+ document.getElementById("total").textContent="Total: ৳"+cart.reduce((s,p)=>s+p.price*p.qty,0).toLocaleString("en-BD");
+}
+
+function removeItem(id){
+ cart=cart.filter(p=>p.id!==id);
+ updateCart();
+}
+
+function showCart(){
+ const box=document.getElementById("cartbox");
+ box.style.display=box.style.display==="none"?"block":"none";
+ box.scrollIntoView({behavior:"smooth"});
+}
+
+function buyNow(id){
+ const p=products.find(x=>x.id===id);
+ cart=[{...p,qty:1}];
+ updateCart();
+ checkout();
+}
+
+function checkout(){
+ if(!cart.length){alert("Your cart is empty!");return;}
+ if(WHATSAPP_NUMBER.includes("X")){
+ alert("Please set your WhatsApp number in the code first.");
+ return;
+ }
+ const lines=cart.map(p=>`${p.name} x ${p.qty} = Tk ${p.price*p.qty}`).join("\n");
+ const total=cart.reduce((s,p)=>s+p.price*p.qty,0);
+ const message=`Hello NUXORA-Shop! I want to place an order:\n\n${lines}\n\nTotal: Tk ${total}\n\nPlease contact me for delivery details.`;
+ window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),"_blank");
+}
+
+renderProducts();
+</script>
+</body>
+</html>
